@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}VoltPulse{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --vp-bg: #f8fafc;
+      --vp-surface: #ffffff;
+      --vp-border: #e2e8f0;
+      --vp-text: #0f172a;
+      --vp-muted: #64748b;
+      --vp-accent: #2563eb;
+      --vp-accent-dark: #1d4ed8;
+    }
+    body {
+      background-color: var(--vp-bg);
+      color: var(--vp-text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .navbar-vp {
+      background: var(--vp-surface);
+      border-bottom: 1px solid var(--vp-border);
+    }
+    .card-vp {
+      background: var(--vp-surface);
+      border: 1px solid var(--vp-border);
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .btn-vp {
+      background-color: var(--vp-accent);
+      color: #ffffff;
+      border: none;
+      font-weight: 600;
+    }
+    .btn-vp:hover {
+      background-color: var(--vp-accent-dark);
+      color: #ffffff;
+    }
+    .text-muted-vp { color: var(--vp-muted); }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-vp py-3">
+    <div class="container">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('landing') }}" style="color: #0f172a;">
+        <span class="badge rounded-pill" style="background:#2563eb;">⚡</span> VoltPulse
+      </a>
+      <div class="d-flex align-items-center gap-2">
+        {% if session.get('user_id') %}
+          <span class="text-muted-vp small me-2">Hi, <strong>{{ session.get('user_name') }}</strong></span>
+          <a href="{{ url_for('portal') }}" class="btn btn-sm btn-outline-primary">Portal</a>
+          <a href="{{ url_for('benchmarks') }}" class="btn btn-sm btn-outline-primary">Benchmarks</a>
+          <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-secondary">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-sm btn-outline-secondary">Login</a>
+          <a href="{{ url_for('register') }}" class="btn btn-sm btn-vp">Get Started</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show py-2" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  {% block content %}{% endblock %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

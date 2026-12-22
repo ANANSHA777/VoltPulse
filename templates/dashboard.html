@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — {{ r.battery_name }} | VoltPulse{% endblock %}
+
+{% block head %}
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-0">Diagnostics Report: {{ r.battery_name }}</h2>
+      <small class="text-muted-vp">Model: 1D-CNN-BiLSTM-Attention</small>
+    </div>
+    <a href="{{ url_for('portal') }}" class="btn btn-outline-secondary btn-sm">← Back to Portal</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md">
+      <div class="card-vp p-3 h-100">
+        <small class="text-muted-vp">Predicted Final SoH</small>
+        <h3 class="fw-bold mb-0 text-primary">{{ r.final_soh }}%</h3>
+      </div>
+    </div>
+    <div class="col-md">
+      <div class="card-vp p-3 h-100">
+        <small class="text-muted-vp">Thermal Safety Status</small>
+        <div class="mt-1"><span class="badge bg-{{ r.risk_color }} fs-6">{{ r.risk_label }}</span></div>
+      </div>
+    </div>
+    <div class="col-md">
+      <div class="card-vp p-3 h-100">
+        <small class="text-muted-vp">Est. RUL (to 80% SoH)</small>
+        <h3 class="fw-bold mb-0">
+          {% if r.rul_cycles == 0 %}
+            <span class="text-danger">EoL</span>
+          {% else %}
+            {{ r.rul_cycles }} <span class="fs-6 text-muted-vp">cycles</span>
+          {% endif %}
+        </h3>
+      </div>
+    </div>
+    <div class="col-md">
+      <div class="card-vp p-3 h-100">
+        <small class="text-muted-vp">Peak Temperature</small>
+        <h3 class="fw-bold mb-0">{{ r.max_temp }} °C</h3>
+      </div>
+    </div>
+    <div class="col-md">
+      <div class="card-vp p-3 h-100">
+        <small class="text-muted-vp">Cycles Analyzed</small>
+        <h3 class="fw-bold mb-0">{{ r.cycles_analyzed }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-vp p-3 mb-4">
+    <div id="sohChart" style="height: 360px;"></div>
+  </div>
+
+  <div class="card-vp p-3">
+    <div id="attnChart" style="height: 300px;"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const cycles = {{ r.cycles | tojson }};
+  const preds = {{ r.preds | tojson }};
+  const actual = {{ r.actual | tojson }};
+
+  const traces = [
+    { x: cycles, y: preds, name: "Predicted SoH (%)", line: { color: "#2563eb", width: 3 } }
+  ];
+  if (actual) {
+    traces.push({ x: cycles, y: actual, name: "Actual SoH (%)", line: { color: "#64748b", dash: "dash", width: 2 } });
+  }
+
+  Plotly.newPlot("sohChart", traces, {
+    title: "State-of-Health (SoH) Degradation Curve",
+    paper_bgcolor: "#ffffff",
+    plot_bgcolor: "#ffffff",
+    font: { color: "#0f172a" },
+    xaxis: { title: "Discharge Cycle", gridcolor: "#e2e8f0" },
+    yaxis: { title: "SoH (%)", gridcolor: "#e2e8f0" },
+    shapes: [{
+      type: "line", x0: cycles[0], x1: cycles[cycles.length - 1], y0: 80, y1: 80,
+      line: { color: "#dc2626", width: 2, dash: "dot" }
+    }]
+  });
+
+  Plotly.newPlot("attnChart", [{
+    x: {{ r.attn_labels | tojson }},
+    y: {{ r.attn_weights | tojson }},
+    type: "bar",
+    marker: { color: "#0d9488" }
+  }], {
+    title: "Attention Weights (High-Stress Cycles in Latest 10-Cycle Window)",
+    paper_bgcolor: "#ffffff",
+    plot_bgcolor: "#ffffff",
+    font: { color: "#0f172a" },
+    xaxis: { title: "Relative Past Cycle" },
+    yaxis: { title: "Importance Weight", gridcolor: "#e2e8f0" }
+  });
+</script>
+{% endblock %}

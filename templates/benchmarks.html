@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Model Benchmarks | VoltPulse{% endblock %}
+
+{% block head %}
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 960px;">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Model Benchmark Comparison</h2>
+      <p class="text-muted-vp mb-0">Evaluated on unseen NASA Li-ion test cell (B0018) with 10-cycle sliding windows.</p>
+    </div>
+    <a href="{{ url_for('portal') }}" class="btn btn-outline-secondary btn-sm">← Back to Portal</a>
+  </div>
+
+  <div class="card-vp p-4 mb-4">
+    <h5 class="fw-bold mb-3">Performance Metrics Table</h5>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Model Architecture</th>
+            <th>MAE (%) ↓</th>
+            <th>RMSE (%) ↓</th>
+            <th>R² Score ↑</th>
+            <th>Key Takeaway</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in models %}
+          <tr {% if "VoltPulse" in m.name %}class="table-primary"{% endif %}>
+            <td class="fw-semibold">{{ m.name }}</td>
+            <td>{{ "%.3f"|format(m.mae) }}</td>
+            <td>{{ "%.3f"|format(m.rmse) }}</td>
+            <td>{{ "%.4f"|format(m.r2) }}</td>
+            <td class="small text-muted-vp">{{ m.notes }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-7">
+      <div class="card-vp p-3 h-100">
+        <div id="errorChart" style="height: 320px;"></div>
+      </div>
+    </div>
+    <div class="col-md-5">
+      <div class="card-vp p-3 h-100">
+        <div id="r2Chart" style="height: 320px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const models = {{ models | tojson }};
+  const names = models.map(m => m.name);
+
+  Plotly.newPlot("errorChart", [
+    {
+      x: names,
+      y: models.map(m => m.mae),
+      name: "MAE (%)",
+      type: "bar",
+      marker: { color: "#2563eb" }
+    },
+    {
+      x: names,
+      y: models.map(m => m.rmse),
+      name: "RMSE (%)",
+      type: "bar",
+      marker: { color: "#0d9488" }
+    }
+  ], {
+    barmode: "group",
+    title: "Error Comparison (Lower is Better)",
+    paper_bgcolor: "#ffffff",
+    plot_bgcolor: "#ffffff",
+    font: { color: "#0f172a" },
+    yaxis: { title: "Error (%)", gridcolor: "#e2e8f0" }
+  });
+
+  Plotly.newPlot("r2Chart", [
+    {
+      x: names,
+      y: models.map(m => m.r2),
+      type: "bar",
+      marker: { color: models.map(m => m.color) }
+    }
+  ], {
+    title: "R² Score (Higher is Better)",
+    paper_bgcolor: "#ffffff",
+    plot_bgcolor: "#ffffff",
+    font: { color: "#0f172a" },
+    yaxis: { title: "R²", range: [0, 0.4], gridcolor: "#e2e8f0" }
+  });
+</script>
+{% endblock %}
