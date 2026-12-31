@@ -12,7 +12,21 @@
       <h2 class="fw-bold mb-0">Diagnostics Report: {{ r.battery_name }}</h2>
       <small class="text-muted-vp">Model: 1D-CNN-BiLSTM-Attention</small>
     </div>
-    <a href="{{ url_for('portal') }}" class="btn btn-outline-secondary btn-sm">← Back to Portal</a>
+    <div class="d-flex gap-2">
+      <form action="{{ url_for('download_report') }}" method="POST" class="m-0">
+        <input type="hidden" name="battery_name" value="{{ r.battery_name }}">
+        <input type="hidden" name="soh" value="{{ r.final_soh }}">
+        <input type="hidden" name="rul" value="{{ r.rul_cycles }}">
+        <input type="hidden" name="max_temp" value="{{ r.max_temp }}">
+        <input type="hidden" name="temp_rise_rate" value="{{ r.avg_rise_rate | default('N/A') }}">
+        <input type="hidden" name="status" value="{{ r.risk_label }}">
+        <input type="hidden" name="insight" value="{{ r.insight | default('') }}">
+        <button type="submit" class="btn btn-primary btn-sm">
+          Download PDF Report
+        </button>
+      </form>
+      <a href="{{ url_for('portal') }}" class="btn btn-outline-secondary btn-sm">← Back to Portal</a>
+    </div>
   </div>
 
   <div class="row g-3 mb-4">
@@ -52,6 +66,16 @@
         <h3 class="fw-bold mb-0">{{ r.cycles_analyzed }}</h3>
       </div>
     </div>
+  </div>
+
+  <div class="card-vp p-3 mb-4 border-start border-4 border-{{ r.risk_color }}">
+    <div class="d-flex align-items-center mb-1">
+      <span class="fw-bold me-2">AI Diagnostic Insight</span>
+      <span class="badge bg-{{ r.risk_color }} bg-opacity-75">{{ r.risk_label }}</span>
+    </div>
+    <p class="mb-0 text-muted-vp" style="line-height: 1.6;">
+      {{ r.insight }}
+    </p>
   </div>
 
   <div class="card-vp p-3 mb-4">
